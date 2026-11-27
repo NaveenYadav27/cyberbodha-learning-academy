@@ -138,8 +138,14 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          set +e
           DEPLOY_OUT=$(npx --yes wrangler@latest deploy --config .output/server/wrangler.json 2>&1)
+          DEPLOY_CODE=$?
+          set -e
           echo "$DEPLOY_OUT"
+          if [ "$DEPLOY_CODE" -ne 0 ]; then
+            exit "$DEPLOY_CODE"
+          fi
           STAGING_URL=$(echo "$DEPLOY_OUT" | grep -Eo 'https://cyberbodha-admissions-staging\.[a-zA-Z0-9.-]+\.workers\.dev' | head -n 1)
           if [ -z "$STAGING_URL" ]; then
             echo "ERROR: Could not extract staging workers.dev URL from deploy output."
