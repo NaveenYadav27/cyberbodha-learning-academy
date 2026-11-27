@@ -11,6 +11,9 @@ on:
         options:
           - "true"
           - "false"
+  push:
+    branches:
+      - staging/admissions-crm
 
 permissions:
   contents: read
