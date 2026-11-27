@@ -23,6 +23,7 @@ jobs:
   provision-and-verify-staging:
     name: Provision, Deploy & Verify Staging CRM
     runs-on: ubuntu-latest
+    environment: staging
     # Extra safeguard: never execute staging workflow on main
     if: github.ref != 'refs/heads/main'
     steps:
