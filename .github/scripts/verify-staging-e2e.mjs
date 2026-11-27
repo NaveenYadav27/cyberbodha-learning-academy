@@ -168,14 +168,20 @@ class CdpClient {
   }
 
   async clickText(tagSelector, text) {
-    const ok = await this.eval(`(() => {
-      const els = Array.from(document.querySelectorAll(${JSON.stringify(tagSelector)}));
-      const target = els.find(el => el.textContent && el.textContent.trim().includes(${JSON.stringify(text)}));
-      if (!target) return false;
-      target.click();
-      return true;
-    })()`);
-    if (!ok) throw new Error(`Clickable not found: ${tagSelector} containing "${text}"`);
+    const start = Date.now();
+    while (Date.now() - start < 10000) {
+      const clicked = await this.eval(`(() => {
+        const els = Array.from(document.querySelectorAll(${JSON.stringify(tagSelector)}));
+        const target = els.find(el => el.textContent && el.textContent.trim().includes(${JSON.stringify(text)}));
+        if (!target) return "missing";
+        if (target.disabled) return "disabled";
+        target.click();
+        return "ok";
+      })()`);
+      if (clicked === "ok") return;
+      await sleep(150);
+    }
+    throw new Error(`Clickable not found or remained disabled: ${tagSelector} containing "${text}"`);
   }
 
   async setSessionCookie(token) {
