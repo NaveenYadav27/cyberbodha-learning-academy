@@ -34,17 +34,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verify required staging secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CRM_SESSION_SECRET_STAGING: ${{ secrets.CRM_SESSION_SECRET_STAGING }}
+          CRM_USERS_JSON_STAGING: ${{ secrets.CRM_USERS_JSON_STAGING }}
         run: |
           missing=0
           for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CRM_SESSION_SECRET_STAGING CRM_USERS_JSON_STAGING; do
-            val=""
-            case "$name" in
-              CLOUDFLARE_API_TOKEN) val="${{ secrets.CLOUDFLARE_API_TOKEN }}" ;;
-              CLOUDFLARE_ACCOUNT_ID) val="${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ;;
-              CRM_SESSION_SECRET_STAGING) val="${{ secrets.CRM_SESSION_SECRET_STAGING }}" ;;
-              CRM_USERS_JSON_STAGING) val="${{ secrets.CRM_USERS_JSON_STAGING }}" ;;
-            esac
-            if [ -z "$val" ]; then
+            if [ -z "${!name:-}" ]; then
               echo "ERROR: Required secret $name is missing or empty."
               missing=1
             fi
