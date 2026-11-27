@@ -78,7 +78,7 @@ const chrome = spawn(
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getDebuggerWsUrl() {
-  for (let i = 0; i < 30; i += 1) {
+  for (let i = 0; i < 60; i += 1) {
     try {
       const res = await fetch(`http://127.0.0.1:${CHROME_PORT}/json/list`);
       const list = await res.json();
@@ -87,7 +87,7 @@ async function getDebuggerWsUrl() {
     } catch {
       // wait
     }
-    await sleep(300);
+    await sleep(500);
   }
   throw new Error("Timed out waiting for Chrome DevTools");
 }
