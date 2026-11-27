@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cyberbodha-admissions-staging",
+  "compatibility_date": "2026-11-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "main": ".output/server/index.mjs",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".output/public"
+  },
+  // Isolated staging D1 database. NEVER set production database_id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cyberbodha-leads-staging",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+  // Intentionally NO production routes (cyberbodha.com / www.cyberbodha.com).
+}

@@ -21,6 +21,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as StudentRouteImport } from './routes/student'
 import { Route as UniversityProgramsRouteImport } from './routes/university-programs'
+import { Route as AdminAdmissionsRouteImport } from './routes/admin_.admissions'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesSlugRouteImport } from './routes/courses/$slug'
 import { Route as ProgramsIndexRouteImport } from './routes/programs/index'
@@ -86,6 +87,11 @@ const UniversityProgramsRoute = UniversityProgramsRouteImport.update({
   path: '/university-programs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAdmissionsRoute = AdminAdmissionsRouteImport.update({
+  id: '/admin_/admissions',
+  path: '/admin/admissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CoursesIndexRoute = CoursesIndexRouteImport.update({
   id: '/courses/',
   path: '/courses/',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof ReviewsRoute
   '/student': typeof StudentRoute
   '/university-programs': typeof UniversityProgramsRoute
+  '/admin/admissions': typeof AdminAdmissionsRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/courses/': typeof CoursesIndexRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/reviews': typeof ReviewsRoute
   '/student': typeof StudentRoute
   '/university-programs': typeof UniversityProgramsRoute
+  '/admin/admissions': typeof AdminAdmissionsRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/courses': typeof CoursesIndexRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/reviews': typeof ReviewsRoute
   '/student': typeof StudentRoute
   '/university-programs': typeof UniversityProgramsRoute
+  '/admin_/admissions': typeof AdminAdmissionsRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/courses/': typeof CoursesIndexRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/student'
     | '/university-programs'
+    | '/admin/admissions'
     | '/courses/$slug'
     | '/programs/$slug'
     | '/courses/'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/student'
     | '/university-programs'
+    | '/admin/admissions'
     | '/courses/$slug'
     | '/programs/$slug'
     | '/courses'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/student'
     | '/university-programs'
+    | '/admin_/admissions'
     | '/courses/$slug'
     | '/programs/$slug'
     | '/courses/'
@@ -232,6 +244,7 @@ export interface RootRouteChildren {
   ReviewsRoute: typeof ReviewsRoute
   StudentRoute: typeof StudentRoute
   UniversityProgramsRoute: typeof UniversityProgramsRoute
+  AdminAdmissionsRoute: typeof AdminAdmissionsRoute
   CoursesSlugRoute: typeof CoursesSlugRoute
   ProgramsSlugRoute: typeof ProgramsSlugRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
@@ -324,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UniversityProgramsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/admissions': {
+      id: '/admin_/admissions'
+      path: '/admin/admissions'
+      fullPath: '/admin/admissions'
+      preLoaderRoute: typeof AdminAdmissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/courses/': {
       id: '/courses/'
       path: '/courses'
@@ -368,6 +388,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewsRoute: ReviewsRoute,
   StudentRoute: StudentRoute,
   UniversityProgramsRoute: UniversityProgramsRoute,
+  AdminAdmissionsRoute: AdminAdmissionsRoute,
   CoursesSlugRoute: CoursesSlugRoute,
   ProgramsSlugRoute: ProgramsSlugRoute,
   CoursesIndexRoute: CoursesIndexRoute,

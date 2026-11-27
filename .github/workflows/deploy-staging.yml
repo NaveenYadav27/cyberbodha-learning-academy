@@ -1,0 +1,186 @@
+name: Deploy Admissions CRM to Isolated Staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed_synthetic_leads:
+        description: "Seed synthetic @example.test leads into staging D1"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admissions-crm-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  provision-and-verify-staging:
+    name: Provision, Deploy & Verify Staging CRM
+    runs-on: ubuntu-latest
+    # Extra safeguard: never execute staging workflow on main
+    if: github.ref != 'refs/heads/main'
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+
+      - name: Verify required staging secrets
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CRM_SESSION_SECRET_STAGING CRM_USERS_JSON_STAGING; do
+            val=""
+            case "$name" in
+              CLOUDFLARE_API_TOKEN) val="${{ secrets.CLOUDFLARE_API_TOKEN }}" ;;
+              CLOUDFLARE_ACCOUNT_ID) val="${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ;;
+              CRM_SESSION_SECRET_STAGING) val="${{ secrets.CRM_SESSION_SECRET_STAGING }}" ;;
+              CRM_USERS_JSON_STAGING) val="${{ secrets.CRM_USERS_JSON_STAGING }}" ;;
+            esac
+            if [ -z "$val" ]; then
+              echo "ERROR: Required secret $name is missing or empty."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          echo "All 4 required staging secrets are configured."
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript check
+        run: bun x tsc --noEmit
+
+      - name: Run automated test suite
+        run: bun run test
+
+      - name: Build application
+        run: bun run build
+
+      - name: Ensure isolated staging D1 database exists
+        id: staging_db
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          PROD_DB_ID="cdc8072f-4b1c-40da-b809-e907c55bf2cd"
+          DB_ID=$(npx --yes wrangler@latest d1 list --json | jq -r '.[] | select(.name=="cyberbodha-leads-staging") | .uuid' | head -n 1)
+          if [ -z "$DB_ID" ] || [ "$DB_ID" = "null" ]; then
+            echo "Creating isolated staging D1 database: cyberbodha-leads-staging"
+            npx --yes wrangler@latest d1 create cyberbodha-leads-staging >/dev/null
+            DB_ID=$(npx --yes wrangler@latest d1 list --json | jq -r '.[] | select(.name=="cyberbodha-leads-staging") | .uuid' | head -n 1)
+          fi
+          if [ -z "$DB_ID" ] || [ "$DB_ID" = "null" ]; then
+            echo "ERROR: Failed to resolve cyberbodha-leads-staging UUID."
+            exit 1
+          fi
+          if [ "$DB_ID" = "$PROD_DB_ID" ]; then
+            echo "SAFETY ABORT: Staging D1 UUID matched production D1 UUID!"
+            exit 1
+          fi
+          echo "db_id=$DB_ID" >> "$GITHUB_OUTPUT"
+          echo "Resolved isolated staging D1 UUID: $DB_ID"
+
+      - name: Generate staging-only Wrangler config (no production routes or DB)
+        env:
+          STAGING_DB_ID: ${{ steps.staging_db.outputs.db_id }}
+        run: |
+          PROD_DB_ID="cdc8072f-4b1c-40da-b809-e907c55bf2cd"
+          jq --arg db_id "$STAGING_DB_ID" '
+            .name = "cyberbodha-admissions-staging"
+            | .workers_dev = true
+            | del(.routes)
+            | .d1_databases = [{
+                "binding": "DB",
+                "database_name": "cyberbodha-leads-staging",
+                "database_id": $db_id
+              }]
+          ' .output/server/wrangler.json > .output/server/wrangler.staging.json
+          mv .output/server/wrangler.staging.json .output/server/wrangler.json
+
+          # Verify isolation invariants before deploy
+          jq -e '.name == "cyberbodha-admissions-staging"' .output/server/wrangler.json >/dev/null
+          jq -e '.routes == null' .output/server/wrangler.json >/dev/null
+          jq -e --arg prod "$PROD_DB_ID" '.d1_databases[0].database_id != $prod' .output/server/wrangler.json >/dev/null
+          echo "Verified staging wrangler.json isolation (no production routes, no production D1)."
+
+      - name: Apply migrations 0001 and 0002 to staging D1 only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@latest d1 execute cyberbodha-leads-staging --config .output/server/wrangler.json --remote --file=./migrations/0001_leads.sql
+          npx --yes wrangler@latest d1 execute cyberbodha-leads-staging --config .output/server/wrangler.json --remote --file=./migrations/0002_admissions_crm.sql
+
+      - name: Seed synthetic leads into staging D1
+        if: inputs.seed_synthetic_leads == 'true' || github.event.inputs.seed_synthetic_leads == ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@latest d1 execute cyberbodha-leads-staging --config .output/server/wrangler.json --remote --command "INSERT OR IGNORE INTO leads (id, created_at, full_name, email, phone, course_slug, learning_objective, preferred_format, message, source_context, page_url, referrer, status) VALUES ('syn-lead-001', '2026-11-25T09:15:00.000Z', 'Rohan Deshmukh', 'rohan.deshmukh@example.test', '+91 90001 10001', 'ceh-v13-ai-ethical-hacking', 'Career Transition', 'Live Weekend Cohort', 'Synthetic staging lead 1', 'Course modal', 'https://staging.example.test/courses/ceh-v13-ai-ethical-hacking', '', 'new'), ('syn-lead-002', '2026-11-26T11:30:00.000Z', 'Ananya Iyer', 'ananya.iyer@example.test', '+91 90002 20002', 'soc-analyst-professional', 'Skill Upgrade', 'Weekday Evening', 'Synthetic staging lead 2', 'Contact page', 'https://staging.example.test/contact', '', 'new');"
+
+      - name: Deploy staging Worker to workers.dev
+        id: deploy_staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          DEPLOY_OUT=$(npx --yes wrangler@latest deploy --config .output/server/wrangler.json 2>&1)
+          echo "$DEPLOY_OUT"
+          STAGING_URL=$(echo "$DEPLOY_OUT" | grep -Eo 'https://cyberbodha-admissions-staging\.[a-zA-Z0-9.-]+\.workers\.dev' | head -n 1)
+          if [ -z "$STAGING_URL" ]; then
+            echo "ERROR: Could not extract staging workers.dev URL from deploy output."
+            exit 1
+          fi
+          echo "staging_url=$STAGING_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Upload staging-only Worker secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CRM_SESSION_SECRET_STAGING: ${{ secrets.CRM_SESSION_SECRET_STAGING }}
+          CRM_USERS_JSON_STAGING: ${{ secrets.CRM_USERS_JSON_STAGING }}
+        run: |
+          printf '%s' "$CRM_SESSION_SECRET_STAGING" | npx --yes wrangler@latest secret put CRM_SESSION_SECRET --name cyberbodha-admissions-staging
+          printf '%s' "$CRM_USERS_JSON_STAGING" | npx --yes wrangler@latest secret put CRM_USERS_JSON --name cyberbodha-admissions-staging
+
+      - name: Run remote staging E2E verification
+        env:
+          STAGING_URL: ${{ steps.deploy_staging.outputs.staging_url }}
+          CRM_SESSION_SECRET_STAGING: ${{ secrets.CRM_SESSION_SECRET_STAGING }}
+          STAGING_ARTIFACT_DIR: ./staging-artifacts
+        run: |
+          sleep 10
+          node .github/scripts/verify-staging-e2e.mjs
+
+      - name: Upload staging E2E screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admissions-crm-staging-e2e
+          path: ./staging-artifacts/
+          retention-days: 7
+
+      - name: Publish staging deployment summary
+        if: always()
+        run: |
+          {
+            echo "## Admissions CRM — Remote Staging Deployment"
+            echo "- **Git SHA:** \`${{ github.sha }}\`"
+            echo "- **Branch:** \`${{ github.ref_name }}\`"
+            echo "- **Worker:** \`cyberbodha-admissions-staging\`"
+            echo "- **Staging URL:** ${{ steps.deploy_staging.outputs.staging_url }}/admin/admissions"
+            echo "- **Staging D1:** \`cyberbodha-leads-staging\` (\`${{ steps.staging_db.outputs.db_id }}\`)"
+            echo "- **Production Impact:** None (\`cyberbodha.com\` and production D1 untouched)"
+          } >> "$GITHUB_STEP_SUMMARY"

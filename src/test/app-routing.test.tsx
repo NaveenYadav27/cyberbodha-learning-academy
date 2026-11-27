@@ -19,6 +19,7 @@ describe("App routing", () => {
     "/student",
     "/instructor",
     "/admin",
+    "/admin/admissions",
     "/courses",
     "/cyber-range",
     "/corporate-training",
