@@ -16,6 +16,7 @@ import { CourseEnquiryModal } from "@/components/cyberbodha/CourseEnquiryModal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { COURSES, COURSE_CATEGORIES, type CourseCategory, type CourseLevel } from "@/data/courses";
+import { MANDATORY_FUNDAMENTALS, OPTIONAL_COURSES, SPECIALISATIONS } from "@/data/cohorts";
 
 export const Route = createFileRoute("/courses/")({
   head: () => ({
@@ -110,15 +111,58 @@ function CourseCatalogPage() {
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-wider text-primary mb-2 flex items-center gap-2">
                 <span className="inline-block h-2 w-2 rounded-full bg-primary" />
-                PRACTICAL CYBERSECURITY TRAINING
+                CORE COHORT · OPTIONAL ADD-ONS · PRACTICE LIBRARY
               </p>
               <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-                Explore the Course Catalog
+                Course Catalog &amp; Practice Library
               </h1>
               <p className="mt-4 text-base text-muted-foreground leading-relaxed">
-                Every course is built around authentic security tasks: analyzing logs, hunting
-                anomalies, conducting authorized vulnerability testing, and defending systems in
-                realistic cyber range environments.
+                Start with the 16-week core cohort (Linux, Networking, Windows Server + 1
+                specialisation), add ₹5,000 optional modules on a separate schedule, or explore the
+                self-paced practice library below.
+              </p>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                    1. Core Cohort Courses (Months 1–4 · ₹15,000 / ₹30,000)
+                  </p>
+                  <Link to="/cohorts" className="text-xs font-semibold text-primary underline">
+                    Pick a Cohort →
+                  </Link>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[...MANDATORY_FUNDAMENTALS, ...SPECIALISATIONS].map((item) => (
+                    <Badge key={item.id} variant="secondary" className="text-xs">
+                      {item.title}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    2. Optional Add-On Courses (₹5,000 each)
+                  </p>
+                  <Link to="/cohorts" className="text-xs font-semibold text-primary underline">
+                    View Skill Trees →
+                  </Link>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {OPTIONAL_COURSES.map((item) => (
+                    <Badge key={item.id} variant="outline" className="text-xs">
+                      {item.title}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-border">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                3. Practice Library &amp; Self-Paced Syllabi
               </p>
             </div>
 
