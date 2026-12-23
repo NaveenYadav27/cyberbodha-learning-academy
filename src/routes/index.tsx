@@ -269,57 +269,65 @@ export function AcademyHome() {
               <div className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
                   <span className="h-2 w-2 rounded-full bg-primary" />
-                  <span>10 STRUCTURED COURSES · 8 LEARNING DOMAINS · LIVE CYBER RANGE</span>
+                  <span>NEXT COHORT: JAN 11, 2027 · 16-WEEK CORE PATHWAY · 3 SPECIALISATIONS</span>
                 </div>
 
                 <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-foreground leading-[1.05]">
-                  Learn. Practice. <br />
-                  <span className="text-primary">Simulate. Certify.</span>
+                  4-Month Core <br />
+                  <span className="text-primary">Cybersecurity Cohort.</span>
                 </h1>
 
                 <p className="text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
-                  Master cybersecurity, networking, GRC, and AI governance through{" "}
-                  {LEARNING_PATH_COURSES.length} hands-on academy paths ({totalHours}+ hours)
-                  spanning VM labs, Triad SOC simulations, Kali Range, and CyberArk PAM simulators.
+                  Every student masters Linux, Networking, and Windows Server with three security
+                  themes, then chooses one Month 4 specialisation: SOC Analyst (CSA), Ethical Hacker
+                  (CEH v13 AI), or Penetration Tester (eJPT). Self-paced catalogue ({totalHours}h)
+                  remains available on{" "}
+                  <Link to="/paths" className="font-semibold text-primary underline">
+                    /paths
+                  </Link>
+                  .
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
                   <Button asChild size="lg" className="h-12 px-6 gap-2 text-sm font-semibold">
-                    <Link to="/paths">
-                      <span>Explore Learning Paths</span>
+                    <Link to="/cohorts">
+                      <span>Pick a Cohort</span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="lg"
-                    className="h-12 px-6 gap-2 text-sm font-semibold"
-                  >
-                    <Link to="/cyber-range">
-                      <span>Explore Cyber Range</span>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-                  </Button>
+                  <CourseEnquiryModal
+                    defaultCourseSlug="cohort-2027-jan-weekday"
+                    sourceContext="Portal Hero Apply CTA"
+                    trigger={
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        className="h-12 px-6 gap-2 text-sm font-semibold"
+                      >
+                        <span>Apply for Next Cohort</span>
+                        <ArrowUpRight className="h-4 w-4" />
+                      </Button>
+                    }
+                  />
                 </div>
 
                 <div className="pt-6 border-t border-border grid grid-cols-3 gap-4 max-w-xl">
                   <div>
-                    <p className="text-xl sm:text-2xl font-extrabold text-foreground">10 Courses</p>
-                    <p className="text-[11px] text-muted-foreground">Foundations to Advanced</p>
-                  </div>
-                  <div>
-                    <p className="text-xl sm:text-2xl font-extrabold text-foreground">8 Domains</p>
+                    <p className="text-xl sm:text-2xl font-extrabold text-foreground">16 Weeks</p>
                     <p className="text-[11px] text-muted-foreground">
-                      Systems, SOC, CEH, GRC &amp; AI
+                      120h live + ~200h lab practice
                     </p>
                   </div>
                   <div>
-                    <p className="text-xl sm:text-2xl font-extrabold text-primary">
-                      {totalHours}h+ Labs
+                    <p className="text-xl sm:text-2xl font-extrabold text-foreground">
+                      Jan 11, 2027
                     </p>
+                    <p className="text-[11px] text-muted-foreground">12 of 30 seats remaining</p>
+                  </div>
+                  <div>
+                    <p className="text-xl sm:text-2xl font-extrabold text-primary">₹30,000</p>
                     <p className="text-[11px] text-muted-foreground">
-                      VMs, Triad, Kali &amp; Consoles
+                      Core + 1 spec (₹15k fundamentals)
                     </p>
                   </div>
                 </div>

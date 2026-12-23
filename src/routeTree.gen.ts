@@ -21,6 +21,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as StudentRouteImport } from './routes/student'
 import { Route as UniversityProgramsRouteImport } from './routes/university-programs'
+import { Route as CohortsIndexRouteImport } from './routes/cohorts/index'
+import { Route as CohortsCohortIdRouteImport } from './routes/cohorts/$cohortId'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesSlugRouteImport } from './routes/courses/$slug'
 import { Route as PathsIndexRouteImport } from './routes/paths/index'
@@ -88,6 +90,16 @@ const UniversityProgramsRoute = UniversityProgramsRouteImport.update({
   path: '/university-programs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CohortsIndexRoute = CohortsIndexRouteImport.update({
+  id: '/cohorts/',
+  path: '/cohorts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CohortsCohortIdRoute = CohortsCohortIdRouteImport.update({
+  id: '/cohorts/$cohortId',
+  path: '/cohorts/$cohortId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CoursesIndexRoute = CoursesIndexRouteImport.update({
   id: '/courses/',
   path: '/courses/',
@@ -132,9 +144,11 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof ReviewsRoute
   '/student': typeof StudentRoute
   '/university-programs': typeof UniversityProgramsRoute
+  '/cohorts/$cohortId': typeof CohortsCohortIdRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/paths/$courseId': typeof PathsCourseIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
+  '/cohorts/': typeof CohortsIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/paths/': typeof PathsIndexRoute
   '/programs/': typeof ProgramsIndexRoute
@@ -152,9 +166,11 @@ export interface FileRoutesByTo {
   '/reviews': typeof ReviewsRoute
   '/student': typeof StudentRoute
   '/university-programs': typeof UniversityProgramsRoute
+  '/cohorts/$cohortId': typeof CohortsCohortIdRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/paths/$courseId': typeof PathsCourseIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
+  '/cohorts': typeof CohortsIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/paths': typeof PathsIndexRoute
   '/programs': typeof ProgramsIndexRoute
@@ -173,9 +189,11 @@ export interface FileRoutesById {
   '/reviews': typeof ReviewsRoute
   '/student': typeof StudentRoute
   '/university-programs': typeof UniversityProgramsRoute
+  '/cohorts/$cohortId': typeof CohortsCohortIdRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/paths/$courseId': typeof PathsCourseIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
+  '/cohorts/': typeof CohortsIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/paths/': typeof PathsIndexRoute
   '/programs/': typeof ProgramsIndexRoute
@@ -195,9 +213,11 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/student'
     | '/university-programs'
+    | '/cohorts/$cohortId'
     | '/courses/$slug'
     | '/paths/$courseId'
     | '/programs/$slug'
+    | '/cohorts/'
     | '/courses/'
     | '/paths/'
     | '/programs/'
@@ -215,9 +235,11 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/student'
     | '/university-programs'
+    | '/cohorts/$cohortId'
     | '/courses/$slug'
     | '/paths/$courseId'
     | '/programs/$slug'
+    | '/cohorts'
     | '/courses'
     | '/paths'
     | '/programs'
@@ -235,9 +257,11 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/student'
     | '/university-programs'
+    | '/cohorts/$cohortId'
     | '/courses/$slug'
     | '/paths/$courseId'
     | '/programs/$slug'
+    | '/cohorts/'
     | '/courses/'
     | '/paths/'
     | '/programs/'
@@ -256,9 +280,11 @@ export interface RootRouteChildren {
   ReviewsRoute: typeof ReviewsRoute
   StudentRoute: typeof StudentRoute
   UniversityProgramsRoute: typeof UniversityProgramsRoute
+  CohortsCohortIdRoute: typeof CohortsCohortIdRoute
   CoursesSlugRoute: typeof CoursesSlugRoute
   PathsCourseIdRoute: typeof PathsCourseIdRoute
   ProgramsSlugRoute: typeof ProgramsSlugRoute
+  CohortsIndexRoute: typeof CohortsIndexRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
   PathsIndexRoute: typeof PathsIndexRoute
   ProgramsIndexRoute: typeof ProgramsIndexRoute
@@ -350,6 +376,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UniversityProgramsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cohorts/': {
+      id: '/cohorts/'
+      path: '/cohorts'
+      fullPath: '/cohorts/'
+      preLoaderRoute: typeof CohortsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cohorts/$cohortId': {
+      id: '/cohorts/$cohortId'
+      path: '/cohorts/$cohortId'
+      fullPath: '/cohorts/$cohortId'
+      preLoaderRoute: typeof CohortsCohortIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/courses/': {
       id: '/courses/'
       path: '/courses'
@@ -408,9 +448,11 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewsRoute: ReviewsRoute,
   StudentRoute: StudentRoute,
   UniversityProgramsRoute: UniversityProgramsRoute,
+  CohortsCohortIdRoute: CohortsCohortIdRoute,
   CoursesSlugRoute: CoursesSlugRoute,
   PathsCourseIdRoute: PathsCourseIdRoute,
   ProgramsSlugRoute: ProgramsSlugRoute,
+  CohortsIndexRoute: CohortsIndexRoute,
   CoursesIndexRoute: CoursesIndexRoute,
   PathsIndexRoute: PathsIndexRoute,
   ProgramsIndexRoute: ProgramsIndexRoute,

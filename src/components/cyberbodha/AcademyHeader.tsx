@@ -142,8 +142,14 @@ export function AcademyHeader() {
         </DropdownMenu>
 
         <Link
-          to="/paths"
+          to="/cohorts"
           className="text-xs font-semibold text-foreground transition-colors hover:text-primary"
+        >
+          Cohorts
+        </Link>
+        <Link
+          to="/paths"
+          className="text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           Learning Paths
         </Link>
@@ -248,11 +254,18 @@ export function AcademyHeader() {
               </p>
               <div className="flex flex-col space-y-2.5">
                 <Link
-                  to="/paths"
+                  to="/cohorts"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-sm font-semibold text-primary hover:underline"
                 >
-                  Learning Paths (10 Courses · 8 Domains)
+                  16-Week Cohorts &amp; Schedule
+                </Link>
+                <Link
+                  to="/paths"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-sm font-medium text-foreground hover:text-primary"
+                >
+                  Learning Paths &amp; Practice Library
                 </Link>
                 <Link
                   to="/courses"
