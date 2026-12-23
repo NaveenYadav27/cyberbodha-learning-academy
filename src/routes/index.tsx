@@ -36,12 +36,16 @@ import { Button } from "@/components/ui/button";
 import { COURSES, COURSE_CATEGORIES, getFeaturedCourses } from "@/data/courses";
 import { RANGE_LABS } from "@/data/cyber-range";
 import {
-  LEARNING_DOMAINS,
-  LEARNING_PATH_COURSES,
-  getTotalLearningHours,
-  type LearningDomainId,
-} from "@/data/learning-paths";
+  MANDATORY_FUNDAMENTALS,
+  OPTIONAL_COURSES,
+  SECURITY_THEMES,
+  SPECIALISATIONS,
+  type CohortCourseItem,
+} from "@/data/cohorts";
+import { getTotalLearningHours } from "@/data/learning-paths";
 import { REVIEWS } from "@/data/reviews";
+
+type CohortPillarKey = "fundamentals" | "themes" | "specialisations" | "optional";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -50,13 +54,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Build real cybersecurity capabilities through expert-led training, practical labs, industry scenarios, and structured learning pathways.",
+          "Build real cybersecurity capabilities through expert-led 16-week cohorts, practical labs, industry scenarios, and structured specialisations.",
       },
       { property: "og:title", content: "CyberBodha | Learn. Practice. Simulate. Certify." },
       {
         property: "og:description",
         content:
-          "Build real cybersecurity capabilities through expert-led training, practical labs, industry scenarios, and structured learning pathways.",
+          "Build real cybersecurity capabilities through expert-led 16-week cohorts, practical labs, industry scenarios, and structured specialisations.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -67,11 +71,39 @@ export const Route = createFileRoute("/")({
 
 export function AcademyHome() {
   const featuredCourses = getFeaturedCourses();
-  const [activeDomain, setActiveDomain] = useState<LearningDomainId>("soc-operations");
+  const [activePillar, setActivePillar] = useState<CohortPillarKey>("fundamentals");
   const totalHours = getTotalLearningHours();
-  const selectedDomainObj =
-    LEARNING_DOMAINS.find((d) => d.id === activeDomain) ?? LEARNING_DOMAINS[0]!;
-  const domainCourses = LEARNING_PATH_COURSES.filter((c) => c.domainIds.includes(activeDomain));
+
+  const pillarMeta: Record<
+    CohortPillarKey,
+    { label: string; badge: string; summary: string; items: CohortCourseItem[] }
+  > = {
+    fundamentals: {
+      label: "01 · Mandatory Fundamentals (Months 1–3)",
+      badge: "Every student takes all three · ₹15,000 alone",
+      summary: "Core Linux, Networking, and Windows Server infrastructure with hands-on projects.",
+      items: MANDATORY_FUNDAMENTALS,
+    },
+    themes: {
+      label: "02 · Security Themes (Included Months 1–3)",
+      badge: "Included for every cohort student",
+      summary: "Security Foundations & Risk, Cryptography, and Cyber Attacks & MITRE ATT&CK.",
+      items: SECURITY_THEMES,
+    },
+    specialisations: {
+      label: "03 · Month 4 Specialisations (Choose One)",
+      badge: "₹15,000 (or ₹30,000 full 4-month core)",
+      summary: "Dedicated Month 4 batch, range labs, and capstone: CSA, CEH v13 AI, or eJPT.",
+      items: SPECIALISATIONS,
+    },
+    optional: {
+      label: "04 · Optional Add-On Courses",
+      badge: "₹5,000 each · Separate schedule",
+      summary: "Databases, Applications, Scripting, Virtualisation, DevOps, Cloud, and AI.",
+      items: OPTIONAL_COURSES,
+    },
+  };
+  const currentPillar = pillarMeta[activePillar];
 
   const pathways = [
     {
@@ -369,132 +401,88 @@ export function AcademyHome() {
           </div>
         </section>
 
-        {/* Section 2B: Interactive 8 Learning Domains & 10-Course Explorer */}
+        {/* Section 2B: Interactive Cohort Curriculum Explorer */}
         <section
           className="px-4 py-16 sm:px-6 lg:px-8 border-b border-border bg-card/30"
-          id="domains"
+          id="cohort-explorer"
         >
           <div className="mx-auto max-w-7xl space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="max-w-2xl space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                  8 LEARNING DOMAINS · SKILL DISCOVERY
+                  16-WEEK COHORT ARCHITECTURE
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
-                  Explore Capabilities by Domain
+                  Explore Fundamentals, Themes, Specialisations &amp; Add-Ons
                 </h2>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  Select a domain to inspect its mapped courses, estimated lab hours, and
-                  certification alignment.
+                  Select a track below to inspect skills, monthly cadence, projects, and fees.
                 </p>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link to="/paths" className="gap-1.5 text-xs">
-                  <span>Open Full /paths Catalog</span>
+                <Link to="/cohorts" className="gap-1.5 text-xs">
+                  <span>View Upcoming Cohorts</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </Button>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
-                {LEARNING_DOMAINS.map((domain) => {
-                  const isActive = domain.id === activeDomain;
-                  const count = LEARNING_PATH_COURSES.filter((c) =>
-                    c.domainIds.includes(domain.id),
-                  ).length;
+              <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                {(Object.keys(pillarMeta) as CohortPillarKey[]).map((key) => {
+                  const meta = pillarMeta[key];
+                  const isActive = key === activePillar;
                   return (
                     <button
-                      key={domain.id}
+                      key={key}
                       type="button"
-                      onClick={() => setActiveDomain(domain.id)}
-                      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all cursor-pointer ${
+                      onClick={() => setActivePillar(key)}
+                      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-all cursor-pointer ${
                         isActive
                           ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/25"
                           : "border-border bg-card hover:border-primary/40"
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-bold text-primary">
-                            {domain.number}
-                          </span>
-                          <span className="truncate text-xs sm:text-sm font-bold text-foreground">
-                            {domain.title}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                          {domain.tagline}
-                        </p>
+                        <p className="text-xs sm:text-sm font-bold text-foreground">{meta.label}</p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">{meta.badge}</p>
                       </div>
                       <Badge variant="secondary" className="shrink-0 text-[10px]">
-                        {count}
+                        {meta.items.length}
                       </Badge>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-6 space-y-5">
-                <div className="space-y-2 border-b border-border pb-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                      Domain {selectedDomainObj.number}
-                    </span>
+              <div className="lg:col-span-8 rounded-2xl border border-border bg-card p-6 space-y-5">
+                <div className="space-y-1.5 border-b border-border pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-bold text-foreground">{currentPillar.label}</h3>
                     <Badge variant="outline" className="text-[11px]">
-                      {domainCourses.length} Mapped{" "}
-                      {domainCourses.length === 1 ? "Course" : "Courses"}
+                      {currentPillar.badge}
                     </Badge>
                   </div>
-                  <h3 className="text-xl font-bold text-foreground">{selectedDomainObj.title}</h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {selectedDomainObj.description}
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    {currentPillar.summary}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {selectedDomainObj.targetRoles.map((role) => (
-                      <span
-                        key={role}
-                        className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground"
-                      >
-                        {role}
-                      </span>
-                    ))}
-                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  {domainCourses.map((course) => (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {currentPillar.items.map((item) => (
                     <div
-                      key={course.id}
-                      className="rounded-xl border border-border/80 bg-background/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      key={item.id}
+                      className="rounded-xl border border-border/80 bg-background/60 p-4 space-y-2"
+                      style={{ borderTopWidth: "3px", borderTopColor: item.accentColor }}
                     >
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[11px] font-mono text-primary font-semibold">
-                            {course.id}
-                          </span>
-                          <Badge variant="secondary" className="text-[10px]">
-                            {course.level}
-                          </Badge>
-                          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                            <Clock className="h-3 w-3" />
-                            {course.estimatedHours}h
-                          </span>
-                        </div>
-                        <p className="text-sm font-bold text-foreground">{course.title}</p>
-                        <p className="text-[11px] text-muted-foreground">{course.formatScope}</p>
-                      </div>
-                      <Button
-                        asChild
-                        size="sm"
-                        variant="outline"
-                        className="shrink-0 gap-1 text-xs"
-                      >
-                        <Link to="/paths/$courseId" params={{ courseId: course.id }}>
-                          <span>View Path</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </Button>
+                      <p className="text-[11px] font-semibold text-muted-foreground">
+                        {item.monthLabel}
+                      </p>
+                      <p className="text-sm font-bold text-foreground">{item.title}</p>
+                      <p className="text-[11px] text-muted-foreground">{item.summary}</p>
+                      <p className="text-[11px] text-foreground/80 pt-1">
+                        <strong>Project:</strong> {item.project}
+                      </p>
                     </div>
                   ))}
                 </div>
