@@ -29,11 +29,10 @@ import {
 import labImage from "@/assets/cyberbodha-learning-lab.jpg";
 import { AcademyHeader } from "@/components/cyberbodha/AcademyHeader";
 import { AcademyFooter } from "@/components/cyberbodha/AcademyFooter";
-import { CourseCard } from "@/components/cyberbodha/CourseCard";
 import { CourseEnquiryModal } from "@/components/cyberbodha/CourseEnquiryModal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { COURSES, COURSE_CATEGORIES, getFeaturedCourses } from "@/data/courses";
+import { COURSES, COURSE_CATEGORIES } from "@/data/courses";
 import { RANGE_LABS } from "@/data/cyber-range";
 import {
   MANDATORY_FUNDAMENTALS,
@@ -70,7 +69,6 @@ export const Route = createFileRoute("/")({
 });
 
 export function AcademyHome() {
-  const featuredCourses = getFeaturedCourses();
   const [activePillar, setActivePillar] = useState<CohortPillarKey>("fundamentals");
   const totalHours = getTotalLearningHours();
 
@@ -104,123 +102,6 @@ export function AcademyHome() {
     },
   };
   const currentPillar = pillarMeta[activePillar];
-
-  const pathways = [
-    {
-      number: "01",
-      title: "Start Your Cybersecurity Career",
-      badge: "Foundations Track",
-      audience: "Complete beginners, students, and IT professionals transitioning to security.",
-      skills: [
-        "Linux System Administration",
-        "TCP/IP & Packet Analysis",
-        "Windows Defense",
-        "Security Foundations",
-      ],
-      recommendedCourses: [
-        {
-          title: "Linux & Networking for Cybersecurity",
-          to: "/courses/$slug" as const,
-          params: { slug: "linux-networking-cybersecurity" },
-        },
-        {
-          title: "Cybersecurity Career Accelerator",
-          to: "/courses/$slug" as const,
-          params: { slug: "cybersecurity-career-accelerator" },
-        },
-      ],
-      progression: "Prepares you for entry-level Junior Security Analyst or Junior SOC roles.",
-      to: "/programs/$slug" as const,
-      params: { slug: "cybersecurity-career" },
-      icon: Compass,
-    },
-    {
-      number: "02",
-      title: "Become a SOC Analyst",
-      badge: "Blue Team Track",
-      audience: "Aspiring security analysts, Tier 1/2 operators, and network administrators.",
-      skills: [
-        "Alert Triage & Prioritization",
-        "SIEM Investigation (Wazuh/Splunk)",
-        "Sysmon Endpoint Telemetry",
-        "MITRE ATT&CK Mapping",
-      ],
-      recommendedCourses: [
-        {
-          title: "SOC Analyst Professional Program",
-          to: "/courses/$slug" as const,
-          params: { slug: "soc-analyst-professional" },
-        },
-        {
-          title: "SIEM Engineering & Operations",
-          to: "/courses/$slug" as const,
-          params: { slug: "siem-engineering-operations" },
-        },
-      ],
-      progression:
-        "Prepares you for Tier 1 / Tier 2 SOC Analyst and Incident Response specialist roles.",
-      to: "/programs/$slug" as const,
-      params: { slug: "soc-analyst" },
-      icon: ShieldCheck,
-    },
-    {
-      number: "03",
-      title: "Master Ethical Hacking & VAPT",
-      badge: "Offensive Track",
-      audience: "Penetration testers, security auditors, and developers building secure systems.",
-      skills: [
-        "Authorized Reconnaissance & OSINT",
-        "Vulnerability Validation",
-        "OWASP Web Security",
-        "Audit-Ready VAPT Reporting",
-      ],
-      recommendedCourses: [
-        {
-          title: "CEH v13 AI Ethical Hacking",
-          to: "/courses/$slug" as const,
-          params: { slug: "ceh-v13-ai-ethical-hacking" },
-        },
-        {
-          title: "VAPT Professional Program",
-          to: "/courses/$slug" as const,
-          params: { slug: "vapt-professional" },
-        },
-      ],
-      progression: "Prepares you for Ethical Hacker, Junior Penetration Tester, and AppSec roles.",
-      to: "/programs/$slug" as const,
-      params: { slug: "ethical-hacking" },
-      icon: Terminal,
-    },
-    {
-      number: "04",
-      title: "Advance into Security Engineering",
-      badge: "Engineering Track",
-      audience: "Experienced analysts, infrastructure engineers, and systems architects.",
-      skills: [
-        "SIEM Pipeline Ingestion",
-        "Detection as Code with Sigma",
-        "Log Normalization & CIM",
-        "Cloud Security Telemetry",
-      ],
-      recommendedCourses: [
-        {
-          title: "SIEM Engineering & Detection Operations",
-          to: "/courses/$slug" as const,
-          params: { slug: "siem-engineering-operations" },
-        },
-        {
-          title: "SOC Analyst Professional Program",
-          to: "/courses/$slug" as const,
-          params: { slug: "soc-analyst-professional" },
-        },
-      ],
-      progression:
-        "Prepares you for Detection Engineer, SIEM Administrator, and Cloud Security roles.",
-      to: "/courses/$slug" as const,
-      params: { slug: "siem-engineering-operations" },
-      icon: Cpu,
-    },
-  ];
 
   const methodologyPoints = [
     {
@@ -491,138 +372,70 @@ export function AcademyHome() {
           </div>
         </section>
 
-        {/* Section 3: Learning Pathways */}
-        <section className="px-4 py-16 sm:px-6 lg:px-8 border-b border-border" id="programs">
-          <div className="mx-auto max-w-7xl space-y-12">
+        {/* Section 3: 4-Month Cohort Cadence & Upcoming Batches */}
+        <section className="px-4 py-16 sm:px-6 lg:px-8 border-b border-border" id="cohorts">
+          <div className="mx-auto max-w-7xl space-y-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="max-w-2xl space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                  STRUCTURED CAREER PATHWAYS
+                  MONTHLY COHORT PROGRESSION
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
-                  Find Your Path from Curiosity to Capability
+                  What You Study Each Month
                 </h2>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  Four proven learning sequences designed to build role-specific capability
-                  step-by-step.
+                  16 weeks, 5 days a week: 120 instructor-led hours and ~200 hours of labs and
+                  practice.
                 </p>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link to="/programs" className="gap-1.5 text-xs">
-                  <span>View All Programs</span>
+                <Link to="/cohorts" className="gap-1.5 text-xs">
+                  <span>Full Cohort Schedule &amp; Fees</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {pathways.map((path) => {
-                const Icon = path.icon;
-                return (
-                  <div
-                    key={path.number}
-                    className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:border-primary/50 hover:shadow-lg"
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-primary">{path.number}</span>
-                        <Badge variant="secondary" className="text-[10px]">
-                          {path.badge}
-                        </Badge>
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-                          <Icon className="h-4 w-4" />
-                        </div>
-                        <h3 className="text-base font-bold text-foreground leading-snug">
-                          {path.title}
-                        </h3>
-                      </div>
-
-                      <div className="space-y-1 text-xs">
-                        <span className="font-semibold text-foreground text-[11px] block">
-                          Target Audience:
-                        </span>
-                        <p className="text-muted-foreground leading-relaxed">{path.audience}</p>
-                      </div>
-
-                      <div className="space-y-1.5 pt-2 border-t border-border/80 text-xs">
-                        <span className="font-semibold text-foreground text-[11px] block">
-                          Skills Developed:
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {path.skills.map((s) => (
-                            <span
-                              key={s}
-                              className="rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground"
-                            >
-                              {s}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1 pt-2 border-t border-border/80 text-xs">
-                        <span className="font-semibold text-foreground text-[11px] block">
-                          Progression Direction:
-                        </span>
-                        <p className="text-muted-foreground leading-relaxed text-[11px]">
-                          {path.progression}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="pt-6 border-t border-border/80 mt-6">
-                      <Button
-                        asChild
-                        variant="ghost"
-                        size="sm"
-                        className="w-full justify-between text-xs text-primary hover:text-primary hover:bg-primary/10 px-2"
-                      >
-                        <Link to={path.to} params={path.params}>
-                          <span>Explore Pathway</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Section 4: Featured Courses */}
-        <section
-          className="px-4 py-16 sm:px-6 lg:px-8 border-b border-border bg-card/40"
-          id="catalog"
-        >
-          <div className="mx-auto max-w-7xl space-y-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div className="max-w-2xl space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                  FLAGSHIP ACADEMY CURRICULUM
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
-                  Flagship Cybersecurity Courses
-                </h2>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  Rigorous, instructor-led technical offerings with live virtual range lab
-                  environments.
-                </p>
-              </div>
-              <Button asChild className="gap-2">
-                <Link to="/courses">
-                  <span>Browse All Courses</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {featuredCourses.map((course) => (
-                <CourseCard key={course.id} course={course} featured={course.featured} />
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  month: "Month 1",
+                  fundamental: "Linux",
+                  theme: "Security Foundations and Risk",
+                  project: "Hardened Linux server + risk register",
+                },
+                {
+                  month: "Month 2",
+                  fundamental: "Networking",
+                  theme: "Cryptography",
+                  project: "Packet capture analysis + SSL/PKI lab",
+                },
+                {
+                  month: "Month 3",
+                  fundamental: "Windows Server",
+                  theme: "Cyber Attacks and MITRE ATT&CK",
+                  project: "Enterprise AD domain + ATT&CK mapping",
+                },
+                {
+                  month: "Month 4",
+                  fundamental: "One Specialisation",
+                  theme: "CSA, CEH v13 AI, or eJPT",
+                  project: "Own batch, range labs & capstone",
+                },
+              ].map((m) => (
+                <div
+                  key={m.month}
+                  className="rounded-2xl border border-border bg-card p-6 space-y-3 shadow-sm"
+                >
+                  <Badge variant="secondary" className="text-[11px] font-bold">
+                    {m.month}
+                  </Badge>
+                  <h3 className="text-lg font-bold text-foreground">{m.fundamental}</h3>
+                  <p className="text-xs font-medium text-primary">+ {m.theme}</p>
+                  <p className="text-xs text-muted-foreground border-t border-border/70 pt-3">
+                    {m.project}
+                  </p>
+                </div>
               ))}
             </div>
           </div>
