@@ -193,9 +193,14 @@ export function AcademyHeader() {
 
       {/* Desktop Action CTAs */}
       <div className="academy-actions">
-        <Link to="/student" className="academy-login hidden sm:inline-flex">
+        <a
+          href="https://ethicalacademy.cyberbodha.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="academy-login hidden sm:inline-flex"
+        >
           Portal Login
-        </Link>
+        </a>
         <CourseEnquiryModal
           sourceContext="Header Get Started CTA"
           trigger={
@@ -318,9 +323,14 @@ export function AcademyHeader() {
                 trigger={<Button className="w-full justify-center">Get Started / Enquire</Button>}
               />
               <Button asChild variant="outline" className="w-full justify-center">
-                <Link to="/student" onClick={() => setMobileMenuOpen(false)}>
+                <a
+                  href="https://ethicalacademy.cyberbodha.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
                   Portal Login
-                </Link>
+                </a>
               </Button>
             </div>
           </div>
